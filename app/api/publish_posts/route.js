@@ -1,5 +1,5 @@
 import { connectDB } from "../../../lib/mongodb"; 
-
+import { revalidatePath } from "next/cache";
 // Allow up to 10 MB request body for large post content
 // export const config = {
 //   api: {

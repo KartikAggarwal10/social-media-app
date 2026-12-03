@@ -1,31 +1,45 @@
 import { connectDB } from "../../../lib/mongodb";
 
-// Allow up to 10 MB request body for large post content
-// export const config = {
-//   api: {
-//     bodyParser: {
-//       sizeLimit: "10mb",
-//     },
-//   },
-// };
+import { NextResponse } from "next/server";
 
-export async function POST(req){
-    const {postId, content, title, category, tags, cover} = await req.json()
+export async function POST(req) {
+  try {
+    const { postId, content, title, category, tags, cover } =
+      await req.json();
+
     const db = await connectDB();
 
-  await db.collection("posts").updateOne(
-    { $or: [{ postId: postId }, { postId: Number(postId) }] },
-    {
-      $set: {
-        content,
-        title,
-        category,
-        cover,
-        tags,
+    const result = await db.collection("posts").updateOne(
+      {
+        $or: [
+          { postId: postId },
+          { postId: Number(postId) }
+        ]
       },
-    }
-  );
+      {
+        $set: {
+          content,
+          title,
+          category,
+          cover,
+          tags,
+        },
+      }
+    );
 
-  return { success: true };
+    return NextResponse.json({
+      success: true,
+      message: "Draft saved successfully",
+      matchedCount: result.matchedCount,
+      modifiedCount: result.modifiedCount,
+    });
+
+  } catch (error) {
+    console.error("Draft save error:", error);
+
+    return NextResponse.json(
+      { success: false, error: error.message },
+      { status: 500 }
+    );
+  }
 }
-
