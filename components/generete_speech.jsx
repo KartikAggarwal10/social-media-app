@@ -20,7 +20,6 @@ export default function GenrteSpeech(){
     return(
         <div>
             <form onSubmit={hndlesub} >
-                <input type="text" onChange={(e)=>{sdt(e.target.value)}} />
                 <button type="submit" >genrte</button>
             </form>
         </div>

@@ -128,9 +128,7 @@ export default function UserDisplay({authorId}) {
   const lastUserElementRef = useInfiniteScroll(loading, hasmore, () => {
     set_page_no(prev => prev + 1);
   });
-
   
-
   useEffect(() => {
     const fetchUser = async () => {
       try {

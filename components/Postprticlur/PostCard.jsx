@@ -9,6 +9,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import Link from "next/link";
 import DisplayDp from "../display_dp";
+import GenerateSpeech from "./generete_speech";
 const REACTION_LIST = ["❤️", "🔥", "😮", "👏", "😂", "😢"];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -352,6 +353,37 @@ export default function PostCard({ post: rawPost }) {
   word-break: break-word;
 }
 
+.pc-speech {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px 16px;
+}
+.pc-speech-button {
+  border: 1px solid rgba(255,165,80,0.42);
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: rgba(255,165,80,0.08);
+  color: #ffaa44;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.pc-speech-button:hover:not(:disabled) {
+  background: rgba(255,165,80,0.16);
+  border-color: rgba(255,165,80,0.7);
+}
+.pc-speech-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.pc-speech-error {
+  margin: 0;
+  color: #ff9a8b;
+  font-size: 12px;
+}
+
 /* Prevent HTML elements inside post content from overflowing */
 .pc-text * {
   max-width: 100%;
@@ -678,6 +710,7 @@ export default function PostCard({ post: rawPost }) {
     __html: post.content.text
   }}
 />
+<GenerateSpeech text={post.content.text} />
 
 {/* ── Images ── */}
 {post.content.images?.length > 0 && (
