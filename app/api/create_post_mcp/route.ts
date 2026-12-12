@@ -3,7 +3,7 @@ import {
     publishPostAction,
     saveDraftAction
 } from "../../actions/posts";
-
+import { createDraftPostForUser } from "../../../lib/create-post";
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -52,7 +52,15 @@ export async function POST(request: Request) {
             );
         }
 
-        const post = await createPostAction(title);
+        const numericUserId = Number(userId);
+if (!Number.isSafeInteger(numericUserId)) {
+    return Response.json(
+        { success: false, error: "user_id must be a number" },
+        { status: 400 }
+    );
+}
+
+const post = await createDraftPostForUser(numericUserId, title);
         const postData = {
             postId: post.postId,
             content,

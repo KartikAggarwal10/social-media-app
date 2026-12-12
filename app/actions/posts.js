@@ -3,7 +3,7 @@
 import { connectDB } from "../../lib/mongodb";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "../../lib/require-user";
-
+import { createDraftPostForUser } from "../../lib/create-post";
 // ─── DEFAULT COVER IMAGES BY CATEGORY ──────────────────────────────────────────
 const DEFAULT_BLOG_COVERS = {
   technology: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=80",
@@ -31,32 +31,12 @@ const DEFAULT_BLOG_COVERS = {
 
 // ─── CREATE POST ─────────────────────────────────────────────────────────────
 // Replaces: app/api/create_posts/route.js
+
 export async function createPostAction(title) {
   const user_data = await requireUser();
-  const adminId = user_data.id
-  const db = await connectDB();
-  const postCount = await db.collection("posts").countDocuments();
-  const date = new Date();
-
-  await db.collection("posts").insertOne({
-    userId: adminId,
-    title,
-    createdAt: date,
-    postId: postCount,
-    status: "draft",
-    content: "",
-    categories: "",
-    tags: [],
-    cover: "",
-  });
-
-  await db.collection("users").updateOne(
-    { userId: adminId },
-    { $push: { posts: postCount } }
-  );
-
+  const result = await createDraftPostForUser(user_data.id, title);
   revalidatePath("/");
-  return { postId: postCount };
+  return result;
 }
 
 // ─── SAVE DRAFT ──────────────────────────────────────────────────────────────
